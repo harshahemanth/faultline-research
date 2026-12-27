@@ -1,0 +1,26 @@
+<header class="reading-top">
+  <p class="meta">SmolVLA on LIBERO-Object</p>
+  <h1>Study data</h1>
+  <p class="standfirst">Recount the results of 500 paired starts. The download includes the article, methods, offline report, outcome chart, seven CSV tables, a Python verifier and checksums.</p>
+  <div class="actions">
+    <a class="button" href="{{zip}}" download>Download ZIP · {{size}} KB <span aria-hidden="true">↓</span></a>
+    <a class="textlink" href="report.html" download="faultline-libero-object-report.html">Save offline report <span aria-hidden="true">↓</span></a>
+  </div>
+</header>
+<section class="tables" aria-labelledby="table-title">
+  <div class="section-heading"><h2 id="table-title">Individual tables</h2><a class="textlink" href="../methods/index.html#data-dictionary">Data dictionary <span aria-hidden="true">→</span></a></div>
+  <ul class="files">{{tables}}</ul>
+</section>
+<section class="instructions" aria-labelledby="verify-title">
+  <h2 id="verify-title">Check the numbers</h2>
+  <p>Unzip the download. From the extracted folder, run the command below with Python 3.9 or later. It uses only the standard library.</p>
+  <pre><code>python3 verify.py</code></pre>
+  <p>The verifier checks the 500 pairs, all 927 successful placements, the threshold counts and the human replay exclusions. It works from summaries. It cannot establish that the original recordings captured every movement.</p>
+  <p>The package contains no simulator assets, human demonstrations, model weights or raw trajectories. All 500 demonstration replays failed the preset state tolerance, so no human reference rate is available.</p>
+  <details><summary>File integrity</summary>
+    <p>Compare the SHA-256 of the downloaded ZIP with this value.</p>
+    <code class="digest">{{digest}}</code>
+    <p>Use the included <a href="SHA256SUMS" download>SHA256SUMS</a> to verify the unzipped files. The hashes refer to the offline versions.</p>
+    <pre><code>shasum -a 256 -c SHA256SUMS</code></pre>
+  </details>
+</section>

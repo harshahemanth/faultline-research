@@ -1,0 +1,13 @@
+scope,available,attempted,missing,full_state_drift_50ms,initial_speed_flag,reproduced,qualifying_successes,qualifying_after_speed_filter,disturbance_rate
+all,500,500,0,500,500,0,0,0,NA
+without_task_0,450,450,0,450,450,0,0,0,NA
+00 Alphabet soup,50,50,0,50,50,0,0,0,NA
+01 Cream cheese,50,50,0,50,50,0,0,0,NA
+02 Salad dressing,50,50,0,50,50,0,0,0,NA
+03 BBQ sauce,50,50,0,50,50,0,0,0,NA
+04 Ketchup,50,50,0,50,50,0,0,0,NA
+05 Tomato sauce,50,50,0,50,50,0,0,0,NA
+06 Butter,50,50,0,50,50,0,0,0,NA
+07 Milk,50,50,0,50,50,0,0,0,NA
+08 Chocolate pudding,50,50,0,50,50,0,0,0,NA
+09 Orange juice,50,50,0,50,50,0,0,0,NA

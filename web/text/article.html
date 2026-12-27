@@ -1,0 +1,57 @@
+<!-- README.md sha256 1a0c08708192a37f786b835aa6fb1ba0d4f71736a59c91e161543b6a81435309 -->
+<h1 id="one-placement-apart-33-different-outcomes">One placement apart, 33 different outcomes</h1>
+<p><strong>Faultline research · SmolVLA on LIBERO-Object · 27 December 2026</strong></p>
+<p>Ask a simulated robot to put ketchup in a basket. Give it 50 starting positions. It succeeds 45 times. Change the simulator version and run the same robot policy from those same starts. It succeeds 45 times again.</p>
+<p><strong>Did it solve the same 45 cases?</strong> Only 42. Three placements disappeared and three others took their place. On reset 17 the robot placed the ketchup in 7.45 seconds on MuJoCo 3.3.7. On 3.3.0 it ran out of time at 14 seconds. On reset 11 the result went the other way.</p>
+<p>Across ten tasks, <a href="https://huggingface.co/lerobot/smolvla_libero/tree/1611e7bf8e0769ca05e39c7604fdee32a96dd82d">SmolVLA</a> succeeded <strong>464 times (92.8%) on 3.3.7</strong> and <strong>463 times (92.6%) on 3.3.0</strong>. The outcome differed on <strong>33 of 500 matched starts (6.6%)</strong>. The robot succeeded only on 3.3.7 in 17 cases and only on 3.3.0 in 16. That split gives us no reason to favor either version.</p>
+<p><strong>Our primary question was how often the robot disturbed a nearby object while completing the task.</strong> On MuJoCo 3.3.7, it happened in <strong>1 of 464 successful placements (0.22%)</strong>. Recording at 500 Hz found no additional disturbed episodes beyond those visible at 20 Hz. The simulator comparison was a planned secondary check.</p>
+<p><img src="outcomes.svg" alt="One mark per start. Both versions placed the item on 447 starts. Only MuJoCo 3.3.7 succeeded on 17 and only 3.3.0 on 16. Both timed out on 20. The highlighted ketchup row has six changes despite identical scores." /></p>
+<p><strong>Would the same version give the same result twice?</strong> All 40 <a href="methods.md#same-version-repeats">same-version reruns</a> matched their own originals bit for bit on recorded steps, poses, commands and success flags. All 36 applicable one-second follow-ups matched too.</p>
+<p>After seeing the results, we chose resets 03 and 16 on every task to include both disturbances. That gave us 20 starts to repeat once on each version. Only <strong>2 of the 33</strong> starts with different placement outcomes were in that set. Both differences repeated. None of the six ketchup differences were in the sample. We cannot tell how much run-to-run variation contributed to the other 31 differences.</p>
+<p><a href="index.html">Interactive report</a> · <a href="data/starts.csv">500 paired outcomes</a> · <a href="methods.md">Methods and tables</a> · <a href="https://github.com/harshahemanth/faultline-robotics/tree/ddd88248503ab37379f2a1e1a8e4765ca5918ca9/experiments/libero/study">Frozen protocol</a></p>
+<p>Download <code>index.html</code> and open it locally. Choose <strong>Inspect the two starts</strong> to see the repeated differences, or <strong>See the six starts</strong> to explore the ketchup tie. The report works offline without installing anything.</p>
+<h2 id="what-happened-to-nearby-objects">What happened to nearby objects?</h2>
+<p>We counted a disturbance if any of the five other loose objects moved more than 10 mm or rotated more than 0.2 rad from its settled pose before or at placement. We counted each success once and tracked the basket separately. <strong>Zero runs were inconclusive.</strong> All 1,000 policy runs had a known task outcome, and all 927 successes had complete motion records.</p>
+<table>
+<thead>
+<tr>
+<th>MuJoCo</th>
+<th style="text-align: right;">Successful placements</th>
+<th style="text-align: right;">Disturbed successes</th>
+<th style="text-align: right;">Still over a limit at placement</th>
+<th style="text-align: right;">Seen in the 20 Hz history</th>
+<th style="text-align: right;">Additional episodes found at 500 Hz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3.3.7, primary</td>
+<td style="text-align: right;">464/500</td>
+<td style="text-align: right;"><strong>1/464 (0.22%)</strong></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>3.3.0, comparison</td>
+<td style="text-align: right;">463/500</td>
+<td style="text-align: right;"><strong>1/463 (0.22%)</strong></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<p>On 3.3.7 (<code>t03-r03</code>), the robot was placing BBQ sauce when nearby salad dressing moved <strong>11.24 mm</strong>. By placement it was only <strong>1.02 mm</strong> from its start. On 3.3.0 a different start (<code>t05-r16</code>) produced a similar result. The robot was placing tomato sauce when orange juice moved <strong>10.40 mm</strong> and ended <strong>4.08 mm</strong> from its start.</p>
+<p><strong>A final-frame check missed both disturbances.</strong> Saving object poses every 50 ms caught both episodes. Recording every 2 ms also caught a brief first movement of the orange juice between samples. The first detected crossings came 8 ms earlier for the salad dressing and 82 ms earlier for the orange juice. <a href="data/intervals.csv">See all three motion intervals.</a></p>
+<p>We could compare motion on the 447 starts where both versions placed the item. Of those, 445 stayed within limits on both builds. Each of the other two crossed on just one. We excluded 53 starts from this comparison because at least one version timed out.</p>
+<h2 id="did-the-placements-last">Did the placements last?</h2>
+<p>We stopped running the model at first success, commanded zero arm movement and kept the final gripper command for one second. We checked placement every 50 ms. <strong>Four of 464</strong> placements on 3.3.7 and <strong>five of 463</strong> on 3.3.0 lost the condition. All nine were still outside it at one second. One first failed on the very last check. A controller that continued acting could have produced different results.</p>
+<h2 id="what-to-keep-in-a-regression-test">What to keep in a regression test</h2>
+<p>Save the simulator version, checkpoint, seed and starting state for each run. Compare the same start on each version and count each direction separately. A new success can hide a newly failing case in the total. Keep a history for any motion rule and decide in advance whether a placement has to last.</p>
+<p>These results cover one checkpoint on a fixed set of related basket tasks. They cannot establish hardware safety or isolate why the outcomes differed.</p>
+<p><strong>We have no human baseline.</strong> All 500 <a href="methods.md#human-replays">demonstration replays</a> exceeded the preset state tolerance at the first 50 ms check. One idea for future work is to score the saved demonstration states directly at 20 Hz and compare them with policy runs sampled at the same rate. We proposed this after seeing the results and have not run that analysis.</p>
+<h2 id="check-the-numbers">Check the numbers</h2>
+<p>From this folder, use Python 3.9 or newer. The recount runs independently of the Faultline package.</p>
+<pre class="sh"><code>python3 verify.py</code></pre>
+<p>The <a href="verify.py">verifier</a> uses the standard library. It recounts the <a href="data/tasks.csv">task results</a>, checks the <a href="data/thresholds.csv">motion limits</a> against the recorded peaks and reconciles the follow-up counts. The <a href="methods.md">methods</a> explain which measurements the tables can verify, what we excluded and how the counts change without the pilot task. <a href="methods.md#sources-and-credits">Sources and credits</a> identify the study inputs.</p>

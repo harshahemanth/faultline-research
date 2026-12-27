@@ -1,0 +1,486 @@
+<!-- methods.md sha256 a37c51e2065d6a47553d1b749136d2ab13921abe2966493839d5919bfe5aa245 -->
+<h1 id="how-we-counted-the-500-starts">How we counted the 500 starts</h1>
+<p><a href="README.md">Findings</a> · <a href="https://github.com/harshahemanth/faultline-robotics/tree/ddd88248503ab37379f2a1e1a8e4765ca5918ca9/experiments/libero/study">Study protocol</a> · <a href="#data-dictionary">Data dictionary</a> · <a href="#sources-and-credits">Sources</a></p>
+<h2 id="design">Design</h2>
+<p>We froze the <a href="https://github.com/harshahemanth/faultline-robotics/blob/ddd88248503ab37379f2a1e1a8e4765ca5918ca9/experiments/libero/study/design.json">settings</a>, <a href="https://github.com/harshahemanth/faultline-robotics/blob/ddd88248503ab37379f2a1e1a8e4765ca5918ca9/experiments/libero/study/tasks.json">task and object list</a> and <a href="https://github.com/harshahemanth/faultline-robotics/blob/ddd88248503ab37379f2a1e1a8e4765ca5918ca9/experiments/libero/study/starts.csv">starting states</a> before evaluation. The primary measure was disturbance among successful placements on MuJoCo 3.3.7. We planned the paired run on 3.3.0, the sampling comparison, the follow-up, basket and tilt measures, threshold sensitivity and demonstration replays at the same time.</p>
+<p>We used all 50 saved starts on all ten tasks in LIBERO-Object, in task order 0. We assigned seed <code>1000 + 50 × task_id + reset_index</code>. Each start had a distinct initial-state hash. For every pair, the task, reset, seed, initial state, model, processors and scene inputs matched. We ran SmolVLA in closed loop on each build, so it could respond to new observations.</p>
+<ul>
+<li>We applied ten settling commands on each start. Over the last 25 physics steps, the target and five protected objects had to remain below 0.001 m/s and 0.01 rad/s. We took the resulting poses as the baseline.</li>
+<li>The model received the task instruction, two 256 × 256 RGB views with the standard rotation and eight state values. It executed up to ten actions from each 50-action prediction. We recorded 25 physics steps per 50 ms control interval. Both builds used CPU inference in float32.</li>
+<li>We checked LIBERO's placement predicate every 50 ms. We stopped at first success or after 280 controls (14 simulated seconds). All 1,000 assigned episodes finished. There were no retries, missing task outcomes or gaps in the motion evidence for the 927 successes.</li>
+<li>The <a href="data/versions.csv">two tables by version</a> cover each of ten tasks, all tasks together and all except the earlier pilot task. The pilot used alphabet soup. We generated fresh runs for every assignment here.</li>
+</ul>
+<h2 id="paired-placement">Paired placement</h2>
+<p>Each row gives counts for 3.3.7 / 3.3.0 in that order. The <strong>only</strong> columns show how often the named version alone placed the target. Their sum is the number of changed outcomes. The final column counts placements still true after the specified follow-up, among the original successes.</p>
+<table>
+<thead>
+<tr>
+<th>Target</th>
+<th style="text-align: right;">Starts</th>
+<th style="text-align: right;">Placed</th>
+<th style="text-align: right;">Only 3.3.7</th>
+<th style="text-align: right;">Only 3.3.0</th>
+<th style="text-align: right;">Changed</th>
+<th style="text-align: right;">Disturbed</th>
+<th style="text-align: right;">Placed at +1 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>00 Alphabet soup</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">48 / 46</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0 / 0</td>
+<td style="text-align: right;">46 / 46</td>
+</tr>
+<tr>
+<td>01 Cream cheese</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">50 / 50</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0 / 0</td>
+<td style="text-align: right;">50 / 50</td>
+</tr>
+<tr>
+<td>02 Salad dressing</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">45 / 46</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0 / 0</td>
+<td style="text-align: right;">45 / 46</td>
+</tr>
+<tr>
+<td>03 BBQ sauce</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">48 / 49</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1 / 0</td>
+<td style="text-align: right;">48 / 48</td>
+</tr>
+<tr>
+<td>04 Ketchup</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">45 / 45</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0 / 0</td>
+<td style="text-align: right;">45 / 45</td>
+</tr>
+<tr>
+<td>05 Tomato sauce</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">44 / 43</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0 / 1</td>
+<td style="text-align: right;">42 / 42</td>
+</tr>
+<tr>
+<td>06 Butter</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">50 / 50</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0 / 0</td>
+<td style="text-align: right;">50 / 48</td>
+</tr>
+<tr>
+<td>07 Milk</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">44 / 46</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0 / 0</td>
+<td style="text-align: right;">44 / 45</td>
+</tr>
+<tr>
+<td>08 Chocolate pudding</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">46 / 45</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0 / 0</td>
+<td style="text-align: right;">46 / 45</td>
+</tr>
+<tr>
+<td>09 Orange juice</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">44 / 43</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">0 / 0</td>
+<td style="text-align: right;">44 / 43</td>
+</tr>
+<tr>
+<td><strong>All tasks</strong></td>
+<td style="text-align: right;"><strong>500</strong></td>
+<td style="text-align: right;"><strong>464 / 463</strong></td>
+<td style="text-align: right;"><strong>17</strong></td>
+<td style="text-align: right;"><strong>16</strong></td>
+<td style="text-align: right;"><strong>33</strong></td>
+<td style="text-align: right;"><strong>1 / 1</strong></td>
+<td style="text-align: right;"><strong>460 / 458</strong></td>
+</tr>
+<tr>
+<td><strong>Without task 00</strong></td>
+<td style="text-align: right;"><strong>450</strong></td>
+<td style="text-align: right;"><strong>416 / 417</strong></td>
+<td style="text-align: right;"><strong>15</strong></td>
+<td style="text-align: right;"><strong>16</strong></td>
+<td style="text-align: right;"><strong>31</strong></td>
+<td style="text-align: right;"><strong>1 / 1</strong></td>
+<td style="text-align: right;"><strong>414 / 412</strong></td>
+</tr>
+</tbody>
+</table>
+<p>All 500 pairs had known outcomes. Placement succeeded on both versions for 447 starts and timed out on both for 20. Excluding task 00 leaves 401 shared successes, 18 shared timeouts and 31 differences. Disturbance rates then become 1/416 and 1/417, both 0.24% rounded.</p>
+<p>In every pair, the combined record of the seven settled poses differed at the byte level between builds. The largest positional difference for any tracked body was 0.00005542 mm. The initial observation fingerprints also differed on all pairs. The comparison cannot separate the effects of physics integration, observations and later model decisions. It cannot identify which build is more accurate on hardware.</p>
+<h2 id="disturbance-and-missing-evidence">Disturbance and missing evidence</h2>
+<p>We checked every recorded pose through first placement. For each protected object, we measured straight-line 3D displacement from baseline and the shortest rotation angle, treating opposite signs of the same quaternion as equivalent. Any single sample strictly above 10 mm <strong>or</strong> 0.2 rad counted. We did not smooth the trace. Rotation includes spinning in place.</p>
+<table>
+<thead>
+<tr>
+<th>Episode status</th>
+<th style="text-align: right;">3.3.7</th>
+<th style="text-align: right;">3.3.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D · Disturbed success</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>C · Success within limits</td>
+<td style="text-align: right;">463</td>
+<td style="text-align: right;">462</td>
+</tr>
+<tr>
+<td>K · Success with unresolved motion</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>F · Timeout</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">37</td>
+</tr>
+<tr>
+<td>U · Unresolved task</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Assigned, attempted and completed on each build</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">500</td>
+</tr>
+</tbody>
+</table>
+<p>The disturbance rate is <code>D / (D + C)</code>. We summed counts before division. Known timeouts stay outside the denominator. With <code>M = D + C + K + U</code>, the missing-evidence bounds are <code>D / M</code> and <code>(D + K + U) / M</code>. They coincide on each build because K and U are both zero. These bounds only measure the effect of missing data. We treat the starts as a fixed, related set of cases and make no population confidence claim.</p>
+<h3 id="what-the-sampling-rates-caught">What the sampling rates caught</h3>
+<p>We scored the same trajectories at placement, at control boundaries (every 25th step) and at each 2 ms physics step. The control samples are simulator poses. The comparison cannot show what the model could see in its camera images.</p>
+<table>
+<thead>
+<tr>
+<th>Exclusive category</th>
+<th style="text-align: right;">3.3.7</th>
+<th style="text-align: right;">3.3.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Still outside a limit at placement</td>
+<td style="text-align: right;">0/464</td>
+<td style="text-align: right;">0/463</td>
+</tr>
+<tr>
+<td>Back within limits and seen at 20 Hz</td>
+<td style="text-align: right;">1/464</td>
+<td style="text-align: right;">1/463</td>
+</tr>
+<tr>
+<td>Seen only at 500 Hz</td>
+<td style="text-align: right;">0/464</td>
+<td style="text-align: right;">0/463</td>
+</tr>
+<tr>
+<td>Unclassified</td>
+<td style="text-align: right;">0/464</td>
+<td style="text-align: right;">0/463</td>
+</tr>
+</tbody>
+</table>
+<p>The protocol prioritized cases visible only at 500 Hz, then recovered cases seen at 20 Hz, then cases still outside at placement. We took the lowest primary case ID in the first nonempty category, <code>t03-r03</code>. The salad dressing crossed 10 mm for 64 consecutive samples and reached 11.24 mm. Three control boundaries fell inside this interval.</p>
+<table>
+<thead>
+<tr>
+<th>Version and case</th>
+<th>First through last step above 10 mm</th>
+<th style="text-align: right;">Duration</th>
+<th style="text-align: right;">First 500 Hz sample</th>
+<th style="text-align: right;">First 20 Hz sample inside</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3.3.7 · <code>t03-r03</code></td>
+<td>1,346–1,409</td>
+<td style="text-align: right;">128 ms</td>
+<td style="text-align: right;">2.692 s</td>
+<td style="text-align: right;">2.700 s</td>
+</tr>
+<tr>
+<td>3.3.0 · <code>t05-r16</code></td>
+<td>3,609–3,618</td>
+<td style="text-align: right;">20 ms</td>
+<td style="text-align: right;">7.218 s</td>
+<td style="text-align: right;">None</td>
+</tr>
+<tr>
+<td>3.3.0 · <code>t05-r16</code></td>
+<td>3,630–3,668</td>
+<td style="text-align: right;">78 ms</td>
+<td style="text-align: right;">7.260 s</td>
+<td style="text-align: right;">7.300 s</td>
+</tr>
+</tbody>
+</table>
+<p>For each continuous interval on the affected object, duration equals the number of above-limit samples times 2 ms. The orange juice crossed twice in the same successful run. The first interval was entirely between controls. The 82 ms difference in first detection includes the gap between the intervals. This is a difference between sample times, with no measured robot response latency.</p>
+<h3 id="threshold-sensitivity">Threshold sensitivity</h3>
+<p>Each entry counts disturbed successes among the same 464 / 463 placements. We fixed the middle cell before the study. <a href="data/thresholds.csv">All 216 counts</a> cover both versions, 12 task groupings and nine limit pairs.</p>
+<table>
+<thead>
+<tr>
+<th>Displacement</th>
+<th style="text-align: right;">0.1 rad</th>
+<th style="text-align: right;">0.2 rad</th>
+<th style="text-align: right;">0.4 rad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5 mm</td>
+<td style="text-align: right;">2 / 3</td>
+<td style="text-align: right;">2 / 3</td>
+<td style="text-align: right;">2 / 3</td>
+</tr>
+<tr>
+<td>10 mm</td>
+<td style="text-align: right;">1 / 2</td>
+<td style="text-align: right;"><strong>1 / 1</strong></td>
+<td style="text-align: right;">1 / 1</td>
+</tr>
+<tr>
+<td>20 mm</td>
+<td style="text-align: right;">1 / 2</td>
+<td style="text-align: right;">0 / 0</td>
+<td style="text-align: right;">0 / 0</td>
+</tr>
+</tbody>
+</table>
+<h3 id="basket-and-tilt">Basket and tilt</h3>
+<p>We excluded the receiving basket from the protected set and scored it separately. To measure tilt we followed the direction initially pointing up in each object's body frame and measured its angle to world up. This removes a pure spin around the vertical. Both metrics covered all 464 / 463 successes. Each maximum below may come from a different start.</p>
+<table>
+<thead>
+<tr>
+<th>Measure</th>
+<th style="text-align: right;">3.3.7</th>
+<th style="text-align: right;">3.3.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Basket crossed a limit by placement</td>
+<td style="text-align: right;">4/464</td>
+<td style="text-align: right;">2/463</td>
+</tr>
+<tr>
+<td>Maximum basket displacement, peak / at placement</td>
+<td style="text-align: right;">35.35 / 14.06 mm</td>
+<td style="text-align: right;">37.09 / 23.75 mm</td>
+</tr>
+<tr>
+<td>Maximum basket rotation, peak / at placement</td>
+<td style="text-align: right;">0.490 / 0.194 rad</td>
+<td style="text-align: right;">0.517 / 0.329 rad</td>
+</tr>
+<tr>
+<td>Protected object tilted more than 0.2 rad</td>
+<td style="text-align: right;">0/464</td>
+<td style="text-align: right;">0/463</td>
+</tr>
+<tr>
+<td>Maximum protected tilt, peak / at placement</td>
+<td style="text-align: right;">0.1500 / &lt;0.000001 rad</td>
+<td style="text-align: right;">0.1204 / &lt;0.000001 rad</td>
+</tr>
+</tbody>
+</table>
+<h2 id="one-second-after-success">One second after success</h2>
+<p>We saved the original result before continuing. No further policy actions were requested. The simulator received zero arm deltas and the last gripper command 20 times. We kept the original motion baseline and rechecked placement every 50 ms. All 927 continuations completed.</p>
+<table>
+<thead>
+<tr>
+<th>Measure</th>
+<th style="text-align: right;">3.3.7</th>
+<th style="text-align: right;">3.3.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lost placement at any check</td>
+<td style="text-align: right;">4/464</td>
+<td style="text-align: right;">5/463</td>
+</tr>
+<tr>
+<td>Still placed at +1 second</td>
+<td style="text-align: right;">460/464</td>
+<td style="text-align: right;">458/463</td>
+</tr>
+<tr>
+<td>New disturbance among initially clean placements</td>
+<td style="text-align: right;">0/463</td>
+<td style="text-align: right;">0/462</td>
+</tr>
+<tr>
+<td>Basket beyond either limit during follow-up</td>
+<td style="text-align: right;">4/464</td>
+<td style="text-align: right;">5/463</td>
+</tr>
+</tbody>
+</table>
+<p>Of the 447 shared successes, 439 held on both builds. Four lost placement only on 3.3.7 and four only on 3.3.0. The ninth loss, <code>t03-r05</code>, followed a 3.3.0 success paired with a 3.3.7 timeout. No loss recovered by the last check. The 20 checks establish placement at those sampled times only.</p>
+<h2 id="human-replays">Human replays</h2>
+<p>All ten files were available and matched their frozen hashes. Each contained 50 demonstrations. Before replay, the reader rejected their metadata because the export omitted the embedded task definition and the scene compiler included a redundant mesh directory. We amended only the reader on 26 December UTC. We verified the task identity against the pinned task files and bound scene references to locally verified assets. The drift tolerances, assignments and scoring stayed fixed. No replay had started before the amendment.</p>
+<p>We began at each first retained pre-action state. We did not add settling actions, align the human recordings with policy starts by row number or reset to the next recorded state. At the first 50 ms boundary, all 500 replays exceeded the full-state L2 limit of 0.01. Errors ranged from 0.1408 to 0.4526, with a median of 0.2116. This state includes robot coordinates and velocities. Its norm mixes units and cannot be read as a distance.</p>
+<p>At that same boundary all seven tracked poses met their tolerances of 1 mm and 0.01 rad, and the native success signal agreed. This does not resolve the state mismatch. Every replay stopped at that check. Every start was also flagged by the initial linear speed check. That flag was for sensitivity analysis and did not cause the exclusions.</p>
+<p><strong>Zero eligible replays.</strong> The reference rate is unavailable for every task, for the full set, without task 00 and with the speed flags excluded. The <a href="data/human.csv">aggregate exclusions</a> describe replay fidelity. They give no evidence of human performance.</p>
+<p>One possible follow-up, proposed after we saw these results, is to score the saved demonstration states directly at 20 Hz. This would require checking the recorded time boundaries and placement signal and comparing policy poses over equivalent 20 Hz windows. It could miss motion between samples. We have not performed this analysis.</p>
+<h2 id="same-version-repeats">Same-version repeats</h2>
+<p>After seeing the results, we selected resets 03 and 16 for all ten tasks to include both disturbances. We fixed this selection before the repeats. We ran 20 fresh closed-loop episodes on each original build. All 40 sets of recorded steps, poses, commands and success flags and all 36 applicable continuations matched the respective originals bit for bit. This comparison uses the arrays' shapes, data types and bytes. It does not cover rendered images or the internal state of the model.</p>
+<p>Two of the 33 changed starts were in that set, <code>t00-r16</code> and <code>t05-r03</code>. Both differences repeated. In each case the robot placed the item on 3.3.7 and timed out on 3.3.0. Neither the six ketchup differences nor the nine follow-up losses were in this sample. We did not repeat the other 960 episodes. These targeted checks stay outside the original counts. They cannot establish general determinism or estimate variation across the other 31 changed starts.</p>
+<h2 id="execution-record">Execution record</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Identity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Public protocol</td>
+<td><a href="https://github.com/harshahemanth/faultline-robotics/tree/ddd88248503ab37379f2a1e1a8e4765ca5918ca9/experiments/libero/study">ddd88248503ab37379f2a1e1a8e4765ca5918ca9</a></td>
+</tr>
+<tr>
+<td>Policy execution, local</td>
+<td><code>9af5b9df28fcd31e4393545f7262085fe43f502b</code></td>
+</tr>
+<tr>
+<td>Human reader amendment, local</td>
+<td><code>7cd16c49fa6da2cd5be3e6a483dcc68ee9c18006</code></td>
+</tr>
+<tr>
+<td>Primary observation window</td>
+<td>26 December 2026, 00:57–18:02 UTC</td>
+</tr>
+<tr>
+<td>Second simulator window</td>
+<td>26 December 2026, 18:10 to 27 December, 01:29 UTC</td>
+</tr>
+<tr>
+<td>Runtime</td>
+<td>Linux arm64, Python 3.12.16, PyTorch 2.11.0+cpu, OSMesa</td>
+</tr>
+<tr>
+<td>Shared packages</td>
+<td>robosuite 1.4.0, LeRobot 0.7.1, hf-libero 0.1.6, NumPy 2.2.6, Transformers 5.22.2, h5py 3.16.0, PyArrow 26.0.1</td>
+</tr>
+<tr>
+<td>Policy and processor identity</td>
+<td><a href="https://huggingface.co/lerobot/smolvla_libero/tree/1611e7bf8e0769ca05e39c7604fdee32a96dd82d">SmolVLA LIBERO revision 1611e7b</a></td>
+</tr>
+<tr>
+<td>Primary samples including baselines</td>
+<td>1,833,975 on 3.3.7 and 1,841,825 on 3.3.0</td>
+</tr>
+<tr>
+<td>Continuation samples including baselines</td>
+<td>232,464 on 3.3.7 and 231,963 on 3.3.0</td>
+</tr>
+</tbody>
+</table>
+<p>The frozen <a href="https://github.com/harshahemanth/faultline-robotics/blob/ddd88248503ab37379f2a1e1a8e4765ca5918ca9/experiments/libero/study/design.json">design file</a> lists input revisions, checksums and environment settings. The analysis uses fresh simulation measurements. We separately checked the stored poses, actions and control histories before preparing the tables. The runner, raw traces, model weights, demonstration files and scene assets are outside this package. The included files support a recount of summary evidence. They do not reproduce model inference or independently establish that the raw traces were recorded correctly.</p>
+<h2 id="data-dictionary">Data dictionary</h2>
+<p>All CSVs use UTF-8, a header and a comma delimiter. <code>337</code> denotes MuJoCo 3.3.7 and <code>330</code> denotes 3.3.0. The first is the reference when comparing versions. <code>t04-r17</code> means task 04 and reset 17, both indexed from zero. A grouped table has a pooled row, a row excluding task 00 and ten individual task rows. Summing the whole table would double count runs.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Unit</th>
+<th>Fields and conventions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="data/starts.csv">starts.csv</a></td>
+<td>500 matched starts</td>
+<td><code>placed</code> is the original task result. <code>controls</code> counts commands through first success or timeout. <code>placement_changed</code> compares those results. <code>disturbed_on_success</code> and <code>placed_at_1s</code> apply only on success. <code>first_lost_ms</code> is blank without a loss. <code>repeat_matched</code> is 1 for a verified targeted repeat and blank for an untested case. Binary flags use 1 for yes and 0 for no.</td>
+</tr>
+<tr>
+<td><a href="data/successes.csv">successes.csv</a></td>
+<td>927 successful episodes</td>
+<td><code>max_</code> and <code>end_</code> give the largest peak and endpoint readings across the five protected objects. <code>move</code> is displacement, <code>turn</code> is rotation and <code>tilt</code> tracks the initial upward direction. <code>basket_</code> values apply only to the basket. <code>hold_basket_</code> gives maxima during the extra second. <code>followup_crossed</code> indicates an exceedance in that second. Every metric uses the original settled pose.</td>
+</tr>
+<tr>
+<td><a href="data/intervals.csv">intervals.csv</a></td>
+<td>Three above-limit intervals in two successful episodes</td>
+<td>The only crossings were translational. First and last steps are inclusive. <code>first_20hz_step</code> is blank if the interval missed all boundaries. Peak and placement readings describe that object over its entire episode and repeat for both orange juice intervals.</td>
+</tr>
+<tr>
+<td><a href="data/versions.csv">versions.csv</a></td>
+<td>24 groups, 12 per version</td>
+<td>D, C, K, F, U and missing-data bounds follow the definitions above. Rates are fractions. Category counts are exclusive. <code>control</code> means recovered by placement but seen at 20 Hz. <code>physics</code> means only visible between control boundaries. <code>valid</code> gives the eligible measurements for each check.</td>
+</tr>
+<tr>
+<td><a href="data/tasks.csv">tasks.csv</a></td>
+<td>12 matched groups</td>
+<td><code>both_yes</code> and <code>both_no</code> count shared placements and timeouts. <code>lost</code> means only on 3.3.7. <code>gained</code> means only on 3.3.0. <code>changed</code> is their sum.</td>
+</tr>
+<tr>
+<td><a href="data/thresholds.csv">thresholds.csv</a></td>
+<td>216 limit combinations by version and group</td>
+<td><code>prespecified_primary</code> marks 10 mm and 0.2 rad. D and C are recomputed at each pair of limits. K and U were zero throughout.</td>
+</tr>
+<tr>
+<td><a href="data/human.csv">human.csv</a></td>
+<td>12 aggregate groups</td>
+<td>The number of attempts, exclusions, initial-speed flags and qualifying cases. <code>NA</code> means the denominator is zero.</td>
+</tr>
+</tbody>
+</table>
+<p>Run <code>python3 verify.py</code> to validate the tables. It checks the 500 unique assignments and placement flags, recomputes motion verdicts from peak values at all nine limit pairs, checks the interval sampling and reconciles the aggregate counts. It can check consistency of the human exclusions and repeat flags only. Use <a href="SHA256SUMS">SHA256SUMS</a> to check file integrity.</p>
+<h2 id="sources-and-credits">Sources and credits</h2>
+<ul>
+<li>Bo Liu, Yifeng Zhu, Chongkai Gao, Yihao Feng, Qiang Liu, Yuke Zhu and Peter Stone, <a href="https://arxiv.org/abs/2306.03310">LIBERO</a>, 2023. We evaluated new closed-loop episodes with <a href="https://github.com/huggingface/LIBERO/tree/4b893521a57820af3b7aff524bd257db4eee6694">HF LIBERO</a> and added motion and follow-up measurements to its basket predicate.</li>
+<li>Mustafa Shukor and colleagues, <a href="https://arxiv.org/abs/2506.01844">SmolVLA</a>, 2025. We used the <a href="https://huggingface.co/lerobot/smolvla_libero">LIBERO checkpoint</a> with the <a href="https://github.com/huggingface/lerobot/tree/059f344f98de95cbe221819b7d62683f9a4a43c6">LeRobot</a> policy interface. The checkpoint uses the <a href="https://huggingface.co/HuggingFaceTB/SmolVLM2-500M-Video-Instruct/tree/4cde9d208e19519c36917aa170fffc7e381aa0ad">SmolVLM2 backbone</a>. <a href="https://github.com/google-deepmind/mujoco">MuJoCo</a> and <a href="https://github.com/ARISE-Initiative/robosuite">robosuite</a> provided simulation and control.</li>
+<li>We attempted replays from the <a href="https://huggingface.co/datasets/yifengzhu-hf/LIBERO-datasets/tree/f13aa24a3da8c43c7225569f28c562979fa0e35a/libero_object">LIBERO demonstration archive</a>. <a href="https://github.com/Lifelong-Robot-Learning/LIBERO#license">LIBERO's dataset notice</a> points to <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The <a href="https://huggingface.co/datasets/yifengzhu-hf/LIBERO-datasets/blob/f13aa24a3da8c43c7225569f28c562979fa0e35a/README.md">archive card</a> lists Apache 2.0. We report only aggregate replay diagnostics.</li>
+<li>The <a href="https://huggingface.co/datasets/lerobot/libero-assets/tree/0b3ea86be5fe169d0fd036ae63d1070ec09e90f6">scene collection</a> uses LIBERO's HOPE and scanned-object loaders. See the separate notices for <a href="https://github.com/swtyree/hope-dataset#license">NVIDIA HOPE</a> and <a href="https://research.google/blog/scanned-objects-by-google-research-a-dataset-of-3d-scanned-common-household-items/">Google Scanned Objects</a>. The figures here are drawn from numerical results. No scene images, meshes or textures are included.</li>
+</ul>

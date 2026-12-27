@@ -1,0 +1,42 @@
+<section class="feature" aria-labelledby="headline">
+  <div class="lead">
+    <p class="meta">LIBERO-Object <span>·</span> <time datetime="2026-12-27">27 December 2026</time></p>
+    <h1 id="headline">One placement apart.<br>33 different outcomes.</h1>
+    <p class="standfirst">We tested SmolVLA on the same 500 starts. The robot placed the item in the basket <strong>92.8%</strong> of the time on MuJoCo 3.3.7 and <strong>92.6%</strong> on 3.3.0. Those scores hide 33 starts where only one version succeeded.</p>
+    <div class="actions">
+      <a class="button" href="libero-object/index.html">Read the study <span aria-hidden="true">→</span></a>
+      <a class="textlink" href="libero-object/report/index.html">Explore all 500 starts <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+  <figure class="differences" id="differences" aria-label="33 starts with different placement outcomes. Each square opens the start in the report.">
+    <div class="tally"><div><b>17</b> only on 3.3.7</div><div><b>16</b> only on 3.3.0</div></div>
+    <p class="visually-hidden"><a href="#primary">Skip the links to 33 individual starts</a></p>
+    <div class="bars">{{bars}}</div>
+    <figcaption><span>Each square opens one start where the outcomes differed.</span></figcaption>
+  </figure>
+</section>
+<section class="primary" id="primary" aria-labelledby="primary-title">
+  <div><p class="meta">Primary finding</p><h2 id="primary-title">1 in 464</h2></div>
+  <div>
+    <p>Only one successful placement disturbed a nearby object on MuJoCo 3.3.7. There was one more on 3.3.0. Checking at 20 Hz caught both. At 500 Hz we saw the first crossings 8 ms and 82 ms earlier.</p>
+    <a class="textlink" href="libero-object/report/index.html#motion">Inspect both movements <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+<section class="example" aria-labelledby="ketchup-title">
+  <div>
+    <p class="meta">A closer look · Ketchup</p>
+    <h2 id="ketchup-title">45 out of 50.<br>On both versions.</h2>
+    <p>The robot succeeded on the same 42 starts. Three placements on one version offset three different placements on the other. Pick a reset to see what happened.</p>
+  </div>
+  <div class="comparison">
+    <table><caption class="visually-hidden">Six ketchup starts with different outcomes. Times to first placement are in simulated seconds.</caption>
+      <thead><tr><th scope="col">Reset</th><th scope="col">MuJoCo 3.3.7</th><th scope="col">MuJoCo 3.3.0</th></tr></thead>
+      <tbody>{{ketchup}}</tbody>
+    </table>
+  </div>
+</section>
+<section class="repeats" aria-labelledby="repeat-title">
+  <h2 id="repeat-title">Did it happen again?</h2>
+  <p>All 40 same-version reruns matched the recorded steps, poses, commands and success flags. We chose the sample after seeing the results to include both disturbances. It covered <strong>2 of the 33</strong> starts with different outcomes and none of the six ketchup differences. Both tested differences repeated.</p>
+  <a class="textlink" href="libero-object/methods/index.html#same-version-repeats">How we checked the repeats <span aria-hidden="true">→</span></a>
+</section>

@@ -1,0 +1,48 @@
+# Building the research site
+
+Run the following from the repository root with Python 3.9 or newer.
+
+```sh
+python3 -B tools/build.py
+python3 -B tools/check.py
+python3 -B -m unittest discover -s tests -v
+```
+
+Open `_site/index.html`. The site uses relative paths and works as local
+files or under a Pages project path. On the home chart, select a square
+to open that starting state in the report. Each case has its own link.
+
+## Evidence and presentation
+
+- [Study files](studies/libero-object-v1/) and the
+  [downloadable ZIP](studies/faultline-libero-object-v1-results.zip)
+  describe the same edition. The build checks the ZIP digest, member
+  list, file contents and SHA256SUMS before running the recount.
+- [Templates](web/) supply site navigation, a chart computed from the
+  paired starts and instructions for browsing the report online.
+  The downloadable report stays identical to the offline original.
+- [HTML fragments](web/text/) render the study Markdown. Keeping them in
+  the repository lets the regular build run offline with the standard
+  library. For an editorial revision, `python3 tools/render.py` refreshes
+  the fragments with Pandoc. Use `python3 tools/render.py --check` to
+  compare them with a fresh render. This edition used Pandoc 3.8.3.
+- Review any revised study, archive and digests together. Preserve the
+  original design, distinguish follow-ups from planned measures and
+  check the intended use of any new material.
+- The site checker validates local links, case IDs, evidence downloads
+  and the output file list. It does not contact external sources.
+
+## Pages
+
+[Research site](.github/workflows/pages.yml) runs the checks on pull requests
+and pushes to main. A manual run with a blank input also checks only.
+
+For an approved publication, set the research repository’s Pages source
+to **GitHub Actions**. Run the workflow on `main` with the full reviewed
+commit SHA. Only that path packages `_site/`. The separate deployment job
+rechecks the tip of `main` before deploying to the `github-pages` environment.
+It has no package, release or tag steps.
+
+GitHub Pages exposes the site publicly. A push to a public repository
+also exposes its source, even with deployment disabled. Review the repository
+contents before the first public push.
