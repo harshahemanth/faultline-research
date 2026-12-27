@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>{{title}} · Faultline Research</title>
-<meta name="description" content="{{description}}">
+{{metadata}}
 <link rel="icon" href="{{root}}assets/faultline.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{{root}}assets/research.css">
 </head>
@@ -23,10 +22,13 @@
 {{content}}
 </main>
 <footer class="frame">
-  <span>Faultline Research</span>
-  <a href="{{protocol}}">Frozen protocol <span aria-hidden="true">↗</span></a>
-  <a href="{{study}}methods/index.html#sources-and-credits">Sources</a>
-  <a href="#content">Back to top <span aria-hidden="true">↑</span></a>
+  {{credit}}
+  <nav aria-label="Study resources">
+    <a href="{{protocol}}">Frozen protocol <span aria-hidden="true">↗</span></a>
+    <a href="{{study}}methods/index.html#sources-and-credits">Sources</a>
+    <a href="{{study}}data/index.html#reuse">Reuse</a>
+    <a href="#content">Top <span aria-hidden="true">↑</span></a>
+  </nav>
 </footer>
 </body>
 </html>

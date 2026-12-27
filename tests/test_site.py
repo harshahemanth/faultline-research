@@ -50,6 +50,53 @@ class ResearchSite(unittest.TestCase):
             study.ARCHIVE.read_bytes(),
         )
 
+    def test_every_hosted_page_credits_the_tool_in_the_footer(self):
+        for kind, path in build.ROUTES.items():
+            with self.subTest(page=kind):
+                footer = self.site[path].decode().split("<footer", 1)[1].split("</footer>", 1)[0]
+                self.assertIn(
+                    'Made with <a href="https://github.com/harshahemanth/faultline-robotics">Faultline</a>',
+                    footer,
+                )
+
+    def test_article_links_to_demo_and_policy_instructions(self):
+        article = self.site[build.ROUTES["article"]].decode()
+        for slug in ("quickstart", "test-your-own-policy"):
+            self.assertIn(f'href="{build.PRODUCT}#{slug}"', article)
+        self.assertIn("faultline-robotics demo</code>", article)
+        self.assertIn("faultline-demo/index.html", article)
+
+    def test_share_image_must_match_the_story(self):
+        self.change("article", "faultline-ketchup.png", "faultline-layouts.png")
+        with self.assertRaisesRegex(ValueError, "share metadata"):
+            check.check(self.dest)
+
+    def test_canonical_url_cannot_point_off_site(self):
+        self.change("report", build.SITE, "https://example.org/")
+        with self.assertRaisesRegex(ValueError, "canonical URL"):
+            check.check(self.dest)
+
+    def test_duplicate_card_is_rejected(self):
+        tag = '<meta name="twitter:card" content="summary_large_image">'
+        self.change("data", tag, tag + tag)
+        with self.assertRaisesRegex(ValueError, "Duplicate twitter:card"):
+            check.check(self.dest)
+
+    def test_wrong_preview_dimensions(self):
+        path = self.dest / "assets/faultline-layouts.png"
+        image = bytearray(path.read_bytes())
+        image[16:20] = (600).to_bytes(4, "big")
+        path.write_bytes(image)
+        with self.assertRaisesRegex(ValueError, "1200 x 630"):
+            check.check(self.dest)
+
+    def test_reuse_terms_keep_numerical_data_separate(self):
+        data = self.site[build.ROUTES["data"]].decode()
+        self.assertIn("Numerical data reuse terms are pending.", data)
+        self.assertIn("faultline-research/blob/main/LICENSE.md", data)
+        self.assertIn("faultline-research/blob/main/LICENSES/Apache-2.0.txt", data)
+        self.assertIn("https://creativecommons.org/licenses/by/4.0/", data)
+
     def test_article_shows_both_directions_without_simulator_ids(self):
         article = self.site[build.ROUTES["article"]].decode()
         self.assertNotRegex(re.sub(r"<[^>]*>", "", article), r"(?i)\bresets?\b|\bt\d\d-r\d\d\b")

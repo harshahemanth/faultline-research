@@ -2,6 +2,12 @@
 
 Studies of robot policies in simulation, with the measurements and methods behind each finding.
 
+**[Read the study · The robot scored 45 out of 50 twice. Six results changed.](https://harshahemanth.github.io/faultline-research/libero-object/)**
+
+[Interactive report](https://harshahemanth.github.io/faultline-research/libero-object/report/) ·
+[Study data](https://harshahemanth.github.io/faultline-research/libero-object/data/) ·
+[Faultline on GitHub](https://github.com/harshahemanth/faultline-robotics)
+
 ## One placement apart, 33 different outcomes
 
 We ran SmolVLA from 500 starting states on two versions of MuJoCo.
@@ -9,7 +15,7 @@ The robot placed the item in the basket on 464 starts on 3.3.7 and 463
 on 3.3.0. **The same total can hide different failures.** On the ketchup
 task, both versions scored 45 out of 50. They shared only 42 successes.
 
-[Read the study](studies/libero-object-v1/README.md) ·
+[Archived write-up](studies/libero-object-v1/README.md) ·
 [Methods and exclusions](studies/libero-object-v1/methods.md) ·
 [500 paired outcomes](studies/libero-object-v1/data/starts.csv) ·
 [Study ZIP](studies/faultline-libero-object-v1-results.zip)
@@ -51,3 +57,11 @@ This repository contains the studies and their [static site](CONTRIBUTING.md).
 The [Faultline software](https://github.com/harshahemanth/faultline-robotics)
 has its own repository and release process. You can read the reports
 and verify the tables without installing it.
+
+### Reuse and attribution
+
+Original code is licensed under [Apache 2.0](LICENSES/Apache-2.0.txt).
+Original writing and charts are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+**Numerical data reuse terms are pending.** Both grants exclude the
+underlying data, third-party materials, logos and trademarks.
+See [license scope and suggested credit](LICENSE.md).

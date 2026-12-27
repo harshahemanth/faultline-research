@@ -80,4 +80,16 @@
   <pre class="sh"><code>python3 verify.py</code></pre>
   <p>The verifier checks the published tables without installing Faultline or running a simulation.</p>
   <p class="resources"><a href="data/starts.csv" download>Download data (CSV)</a> · <a href="methods/index.html">Methods and tables</a> · <a href="{{protocol}}">Study protocol</a> · <a href="methods/index.html#sources-and-credits">Sources</a></p>
+
+  <aside class="try-tool" aria-labelledby="try-faultline">
+    <h2 id="try-faultline">Try Faultline</h2>
+    <p>We used Faultline to record the simulations and measure how nearby objects moved. Try a small synthetic example in a fresh Python 3.11+ environment. The demo runs offline after installation.</p>
+    <pre><code>python -m pip install <span>faultline-robotics==0.1.0a6</span>
+faultline-robotics demo</code></pre>
+    <p>Open <code>faultline-demo/index.html</code> and switch between <strong>Regression</strong> and <strong>Fix</strong>. The first failure is intentional. Both runs finish the task, but only one keeps the nearby object within its limit.</p>
+    <div class="actions">
+      <a class="textlink" href="{{product}}#quickstart">Quickstart <span aria-hidden="true">↗</span></a>
+      <a class="textlink" href="{{product}}#test-your-own-policy">Test your own policy <span aria-hidden="true">↗</span></a>
+    </div>
+  </aside>
 </article>

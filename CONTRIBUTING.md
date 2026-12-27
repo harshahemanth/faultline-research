@@ -32,8 +32,12 @@ to open that starting state in the report. Each case has its own link.
 - Review any revised study, archive and digests together. Preserve the
   original design, distinguish follow-ups from planned measures and
   check the intended use of any new material.
-- The site checker validates local links, case IDs, evidence downloads
-  and the output file list. It does not contact external sources.
+- The [share metadata](web/metadata.html) uses absolute URLs for link
+  previews. The article shows the 50 ketchup layouts. The other pages
+  show the 33 differences across all 500 layouts. Keep both 1200 × 630
+  PNG charts consistent with the paired starts and [reuse terms](LICENSE.md).
+- The site checker validates local links, share metadata, chart dimensions,
+  case IDs, evidence downloads and the output file list. It runs offline.
 
 ## Pages
 

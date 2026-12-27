@@ -6,11 +6,12 @@ import hashlib
 import json
 import posixpath
 import re
+import struct
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from build import ROUTES
+from build import PREVIEWS, PRODUCT, ROUTES, SITE, TITLES
 from study import ARCHIVE, ROOT, STUDY, TABLES, WEB, check_evidence, regular, rows
 
 FILES = {
@@ -18,6 +19,8 @@ FILES = {
     "assets/faultline.svg",
     "assets/wordmark-light.svg",
     "assets/research.css",
+    "assets/faultline-layouts.png",
+    "assets/faultline-ketchup.png",
     "libero-object/outcomes.svg",
     f"libero-object/data/{ARCHIVE.name}",
     "libero-object/data/report.html",
@@ -44,6 +47,8 @@ class Page(HTMLParser):
         super().__init__()
         self.ids = set()
         self.urls = []
+        self.canonical = []
+        self.social = {}
         self.inline_csv = []
         self.starts = []
         self.pins = []
@@ -73,11 +78,20 @@ class Page(HTMLParser):
             key = attributes["id"]
             require(key not in self.ids, "Duplicate ID " + key)
             self.ids.add(key)
+        if tag == "meta":
+            key = attributes.get("property") or attributes.get("name") or ""
+            if key.startswith(("og:", "twitter:")):
+                field = "property" if key.startswith("og:") else "name"
+                require(attributes.get(field) == key, "Wrong attribute for " + key)
+                require(key not in self.social, "Duplicate " + key)
+                self.social[key] = attributes.get("content")
         for attr in ("href", "src"):
             if attr not in attributes:
                 continue
             url = attributes[attr]
-            if url.startswith("data:text/csv;base64,") and tag == "a":
+            if tag == "link" and attr == "href" and attributes.get("rel") == "canonical":
+                self.canonical.append(url)
+            elif url.startswith("data:text/csv;base64,") and tag == "a":
                 self.inline_csv.append(base64.b64decode(url.split(",", 1)[1], validate=True))
             else:
                 self.urls.append((tag, url))
@@ -87,6 +101,32 @@ class Page(HTMLParser):
             and attributes["href"].startswith("libero-object/report/index.html#case-")
         ):
             self.starts.append(attributes)
+
+
+def check_discovery(pages):
+    """Check the hosted pages independently of the archived, offline report."""
+    for kind, path in ROUTES.items():
+        page = pages[path]
+        canonical = SITE + path.removesuffix("index.html")
+        require(page.canonical == [canonical], "Wrong canonical URL in " + path)
+        require(("a", PRODUCT) in page.urls, "Missing Faultline link in " + path)
+        card = "ketchup" if kind == "article" else "layouts"
+        title, description = TITLES[kind]
+        expected = {
+            "og:type": "article" if kind == "article" else "website",
+            "og:site_name": "Faultline Research",
+            "og:url": canonical,
+            "og:image:type": "image/png",
+            "og:image:width": "1200",
+            "og:image:height": "630",
+            "twitter:card": "summary_large_image",
+        }
+        for prefix in ("og:", "twitter:"):
+            expected[prefix + "title"] = title
+            expected[prefix + "description"] = description
+            expected[prefix + "image"] = f"{SITE}assets/faultline-{card}.png"
+            expected[prefix + "image:alt"] = PREVIEWS[card]
+        require(page.social == expected, "Incorrect share metadata in " + path)
 
 
 def references(pages):
@@ -171,6 +211,11 @@ def check(dest):
         if path.endswith(".zip"):
             require(payload == raw, "The download is not the reviewed ZIP")
             continue
+        if path.endswith(".png"):
+            header = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR" + struct.pack(">II", 1200, 630)
+            require(payload.startswith(header), "Expected a 1200 x 630 PNG in " + path)
+            require(payload == regular(WEB / path), "Changed preview image " + path)
+            continue
         text = payload.decode("utf8")
         require(not PRIVATE.search(text), "Possible private reference in " + path)
         if path.endswith(".html"):
@@ -205,6 +250,7 @@ def check(dest):
             require(len(page.pins) == 1, "Expected a single pinned report script")
         else:
             require(not page.inline_csv and not page.pins, "Unexpected embedded payload")
+    check_discovery(pages)
     total = references(pages)
     check_starts(pages[ROUTES["home"]], regular(dest / ROUTES["report"]).decode())
     print(

@@ -12,6 +12,18 @@ from pathlib import Path
 from render import fragment
 from study import ARCHIVE, DIGEST, PROTOCOL, ROOT, STUDY, TABLES, WEB, check_evidence, regular, rows
 
+SITE = "https://harshahemanth.github.io/faultline-research/"
+PRODUCT = "https://github.com/harshahemanth/faultline-robotics"
+CREDIT = (
+    f'<span class="credit">Made with <a href="{PRODUCT}">Faultline</a>, '
+    "an open-source tool for comparing robot policies in simulation.</span>"
+)
+PREVIEWS = {
+    "layouts": "Across 500 layouts, the arm succeeded only on MuJoCo 3.3.7 in 17 cases "
+    "and only on 3.3.0 in 16. The overall scores were 92.8% and 92.6%.",
+    "ketchup": "Of 50 ketchup layouts, 42 succeeded on both simulator versions, "
+    "three on each version alone and two on neither.",
+}
 ROUTES = {
     "home": "index.html",
     "article": "libero-object/index.html",
@@ -29,6 +41,11 @@ TITLES = {
         "The robot scored 45 out of 50 twice. Six results changed.",
         "A robot arm took the same ketchup test in two versions of a physics simulator. "
         "Both scores were 90%, but only 42 placements succeeded in both versions.",
+    ),
+    "report": (
+        "Interactive report",
+        "Compare 500 pairs of robot attempts, inspect the 33 different outcomes "
+        "and see which placements disturbed a nearby object.",
     ),
     "methods": (
         "How we counted the 500 starts",
@@ -53,17 +70,30 @@ def replace_one(text, old, new):
     return text.replace(old, new)
 
 
+def metadata(kind):
+    title, description = TITLES[kind]
+    card = "ketchup" if kind == "article" else "layouts"
+    return template(
+        "metadata.html",
+        title=escape(title),
+        description=escape(description),
+        url=SITE + ROUTES[kind].removesuffix("index.html"),
+        page_type="article" if kind == "article" else "website",
+        image=f"{SITE}assets/faultline-{card}.png",
+        image_alt=escape(PREVIEWS[card]),
+    ).rstrip()
+
+
 def page(kind, content):
     root = "../" * ROUTES[kind].count("/")
-    title, description = TITLES[kind]
     links = []
     for key, label in NAV.items():
         active = ' aria-current="page"' if key == kind else ""
         links.append(f'<a href="{root}{ROUTES[key]}"{active}>{label}</a>')
     return template(
         "shell.html",
-        title=title,
-        description=description,
+        metadata=metadata(kind),
+        credit=CREDIT,
         kind=kind,
         root=root,
         study=root + "libero-object/",
@@ -153,6 +183,7 @@ def article():
     return template(
         "text/article.html",
         title=TITLES["article"][0],
+        product=PRODUCT,
         examples="\n    ".join(examples),
         scores=task_scores(),
         protocol=PROTOCOL,
@@ -235,7 +266,12 @@ def report():
     html = replace_one(
         html,
         "<title>One placement apart, 33 different outcomes · Faultline</title>",
-        "<title>Interactive report · Faultline Research</title>",
+        metadata("report"),
+    )
+    html = replace_one(
+        html,
+        "<b>Faultline</b><span>LIBERO-Object · 500 paired starts</span>",
+        CREDIT,
     )
     script = re.search(r"<script>(.*?)</script>", html, flags=re.S)[1]
     extended = script + "\n" + regular(WEB / "linked-case.js").decode()
@@ -267,6 +303,9 @@ def build():
         outputs[data + key + ".csv"] = regular(STUDY / "data" / (key + ".csv"))
     for asset in ("wordmark-light.svg", "faultline.svg", "research.css"):
         outputs["assets/" + asset] = regular(WEB / "assets" / asset)
+    for card in PREVIEWS:
+        path = f"assets/faultline-{card}.png"
+        outputs[path] = regular(WEB / path)
     return outputs
 
 
