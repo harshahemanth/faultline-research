@@ -26,8 +26,9 @@ TITLES = {
         "The success rates were nearly identical, yet 33 layouts had different outcomes.",
     ),
     "article": (
-        "One placement apart, 33 different outcomes",
-        "How two nearly identical success rates hid 33 differences on LIBERO-Object.",
+        "The robot scored 45 out of 50 twice. Six results changed.",
+        "A robot arm took the same ketchup test in two versions of a physics simulator. "
+        "Both scores were 90%, but only 42 placements succeeded in both versions.",
     ),
     "methods": (
         "How we counted the 500 starts",
@@ -132,10 +133,51 @@ def data_page(raw):
     )
 
 
-def prose(kind):
-    """Adjust links and instructions for the web copy. Keep the research text intact."""
-    text = fragment(kind)
-    base = "" if kind == "article" else "../"
+def article():
+    """Render the reader-facing story with the two ketchup examples from the study."""
+    runs = {r["case"]: r for r in rows("starts") if r["target"] == "ketchup"}
+    examples = []
+    for case in ("t04-r17", "t04-r11"):
+        cells = []
+        for version, key in (("3.3.7", "337"), ("3.3.0", "330")):
+            outcome = result(runs[case], key)
+            style = "placed" if runs[case]["placed_" + key] == "1" else "timeout"
+            cells.append(
+                f'<span class="{style}"><span class="visually-hidden">MuJoCo {version}, </span>'
+                f"{outcome}</span>"
+            )
+        examples.append(
+            f'<a class="attempt-row" href="report/index.html#case-{case}">'
+            f'{"".join(cells)}<span aria-hidden="true">↗</span></a>'
+        )
+    return template(
+        "text/article.html",
+        title=TITLES["article"][0],
+        examples="\n    ".join(examples),
+        scores=task_scores(),
+        protocol=PROTOCOL,
+    )
+
+
+def task_scores():
+    """Show the scores and the count of changed layouts side by side."""
+    lines = []
+    for task in rows("tasks")[2:]:
+        name = escape(task["scope"][3:])
+        changed = int(task["changed"])
+        ticks = "<i></i>" * changed
+        highlight = ' class="featured"' if name == "Ketchup" else ""
+        lines.append(
+            f'<tr{highlight}><th scope="row">{name}</th>'
+            f"<td>{int(task['placed_337'])}</td><td>{int(task['placed_330'])}</td>"
+            f'<td><b>{changed}</b><span aria-hidden="true">{ticks}</span></td></tr>'
+        )
+    return "\n        ".join(lines)
+
+
+def methods():
+    """Adapt the frozen methods for project-relative navigation and scrolling tables."""
+    text = fragment("methods")
 
     def rewrite(match):
         href = match[1]
@@ -151,7 +193,7 @@ def prose(kind):
         }
         dest = path if path.startswith("data/") else urls[path]
         download = " download" if dest.startswith("data/") else ""
-        return f'href="{base}{dest}{marker}{anchor}"{download}'
+        return f'href="../{dest}{marker}{anchor}"{download}'
 
     text = re.sub(r'href="([^"]+)"', rewrite, text)
     text = text.replace(
@@ -159,53 +201,20 @@ def prose(kind):
         '<div class="sheet" role="region" aria-label="Scrollable data table" tabindex="0"><table>',
     )
     text = text.replace("</table>", "</table></div>")
-    if kind == "article":
-        text = replace_one(
-            text,
-            '<p><img src="outcomes.svg"',
-            '<figure><div class="map" role="region" aria-label="Scrollable plot of 500 outcomes" tabindex="0"><img src="outcomes.svg"',
-        )
-        text = replace_one(
-            text,
-            " /></p>",
-            ' /></div><figcaption><span>Scroll across the plot to see all 50 resets.</span><a href="report/index.html">Explore all 500 starts in the interactive report →</a></figcaption></figure>',
-        )
-        text = replace_one(
-            text,
-            '<p><a href="report/index.html">Interactive report</a>',
-            '<p class="resources"><a href="data/report.html" download="faultline-libero-object-report.html">Save offline report</a>',
-        )
-        text = replace_one(
-            text,
-            "Download <code>index.html</code> and open it locally.",
-            "In the report, use the shortcuts below the grid.",
-        )
-        text = replace_one(
-            text,
-            "From this folder, use Python 3.9 or newer.",
-            'Download and extract the <a href="data/index.html">study ZIP</a>. In the extracted folder, use Python 3.9 or newer.',
-        )
-        for reset in ("11", "17"):
-            text = replace_one(
-                text,
-                f"On reset {reset}",
-                f'On <a href="report/index.html#case-t04-r{reset}">reset {reset}</a>',
-            )
-    else:
-        text = replace_one(
-            text,
-            "Run <code>python3 verify.py</code>",
-            'In the extracted <a href="../data/index.html">study ZIP</a>, run <code>python3 verify.py</code>',
-        )
-        toc = re.findall(r'<h2 id="([^"]+)">([^<]+)</h2>', text)
-        links = "".join(f'<a href="#{anchor}">{name}</a>' for anchor, name in toc)
-        text = replace_one(
-            text,
-            '<h2 id="design">',
-            '<details class="contents"><summary>On this page</summary><nav aria-label="Methods sections">'
-            + links
-            + '</nav></details><h2 id="design">',
-        )
+    text = replace_one(
+        text,
+        "Run <code>python3 verify.py</code>",
+        'In the extracted <a href="../data/index.html">study ZIP</a>, run <code>python3 verify.py</code>',
+    )
+    toc = re.findall(r'<h2 id="([^"]+)">([^<]+)</h2>', text)
+    links = "".join(f'<a href="#{anchor}">{name}</a>' for anchor, name in toc)
+    text = replace_one(
+        text,
+        '<h2 id="design">',
+        '<details class="contents"><summary>On this page</summary><nav aria-label="Methods sections">'
+        + links
+        + '</nav></details><h2 id="design">',
+    )
     return f'<article class="prose">\n{text}</article>'
 
 
@@ -244,8 +253,8 @@ def build():
     data = "libero-object/data/"
     outputs = {
         ROUTES["home"]: page("home", home()),
-        ROUTES["article"]: page("article", prose("article")),
-        ROUTES["methods"]: page("methods", prose("methods")),
+        ROUTES["article"]: page("article", article()),
+        ROUTES["methods"]: page("methods", methods()),
         ROUTES["report"]: report(),
         ROUTES["data"]: page("data", data_page(raw)),
         "libero-object/outcomes.svg": regular(STUDY / "outcomes.svg"),

@@ -1,4 +1,4 @@
-"""Refresh the two Markdown fragments locally. Normal builds need no Pandoc."""
+"""Refresh only the archived methods. The web article is an independent template."""
 
 import argparse
 import hashlib
@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 STUDY = ROOT / "studies/libero-object-v1"
 FRAGMENTS = ROOT / "web/text"
-PAGES = {"article": "README.md", "methods": "methods.md"}
+PAGES = {"methods": "methods.md"}
 
 
 def fingerprint(source):

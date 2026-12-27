@@ -21,11 +21,14 @@ to open that starting state in the report. Each case has its own link.
 - [Templates](web/) supply site navigation, a chart computed from the
   paired starts and instructions for browsing the report online.
   The downloadable report stays identical to the offline original.
-- [HTML fragments](web/text/) render the study Markdown. Keeping them in
-  the repository lets the regular build run offline with the standard
-  library. For an editorial revision, `python3 tools/render.py` refreshes
-  the fragments with Pandoc. Use `python3 tools/render.py --check` to
-  compare them with a fresh render. This edition used Pandoc 3.8.3.
+- Edit the [Study tab](web/text/article.html) independently of the archived
+  write-up. The builder fills in the headline and the two linked ketchup
+  examples, using the placement outcomes and times in `starts.csv`.
+- The [methods fragment](web/text/methods.html) renders the archived methods
+  Markdown. `python3 tools/render.py` refreshes only that fragment with
+  Pandoc. Use `python3 tools/render.py --check` to compare it with a fresh
+  render. This edition used Pandoc 3.8.3. Normal builds run offline with
+  the standard library.
 - Review any revised study, archive and digests together. Preserve the
   original design, distinguish follow-ups from planned measures and
   check the intended use of any new material.

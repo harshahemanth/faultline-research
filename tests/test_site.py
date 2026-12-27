@@ -3,6 +3,7 @@
 import contextlib
 import io
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -48,6 +49,42 @@ class ResearchSite(unittest.TestCase):
             (self.dest / "libero-object/data" / study.ARCHIVE.name).read_bytes(),
             study.ARCHIVE.read_bytes(),
         )
+
+    def test_article_shows_both_directions_without_simulator_ids(self):
+        article = self.site[build.ROUTES["article"]].decode()
+        self.assertNotRegex(re.sub(r"<[^>]*>", "", article), r"(?i)\bresets?\b|\bt\d\d-r\d\d\b")
+        for case, left, right in (
+            ("t04-r17", "Placed at 7.45 s", "Timed out"),
+            ("t04-r11", "Timed out", "Placed at 6.90 s"),
+        ):
+            with self.subTest(case=case):
+                link = f'href="report/index.html#case-{case}"'
+                self.assertEqual(article.count(link), 1)
+                example = article.split(link)[1].split("</a>")[0]
+                self.assertLess(example.index(left), example.index(right))
+
+    def test_article_scores_recounted_from_individual_layouts(self):
+        article = self.site[build.ROUTES["article"]].decode()
+        starts = study.rows("starts")
+        for task in range(10):
+            cases = [r for r in starts if r["case"].startswith(f"t{task:02}-")]
+            item = cases[0]["target"].replace("_", " ")
+            with self.subTest(item=item):
+                left = sum(r["placed_337"] == "1" for r in cases)
+                right = sum(r["placed_330"] == "1" for r in cases)
+                changed = sum(r["placed_337"] != r["placed_330"] for r in cases)
+                expected = f"{item}</th><td>{left}</td><td>{right}</td><td><b>{changed}</b>"
+                self.assertIn(expected, article.lower())
+
+    def test_article_disturbance_links_match_measured_events(self):
+        article = self.site[build.ROUTES["article"]].decode()
+        for event in study.rows("intervals"):
+            link = f'href="report/index.html#case-{event["case"]}"'
+            self.assertEqual(article.count(link), 1)
+            example = article.split(link)[1].split("</tr>")[0]
+            self.assertIn(event["mujoco"], example)
+            for key in ("episode_peak_mm", "at_placement_mm"):
+                self.assertIn(f"{float(event[key]):.2f} mm", example)
 
     def test_archive_corruption_stops_build(self):
         altered = self.directory / "bad.zip"
@@ -120,7 +157,9 @@ class ResearchSite(unittest.TestCase):
             check.check(self.dest)
 
     def test_images_must_be_local(self):
-        self.change("article", 'src="outcomes.svg"', 'src="https://github.com/other.svg"')
+        self.change(
+            "article", 'src="../assets/wordmark-light.svg"', 'src="https://github.com/other.svg"'
+        )
         with self.assertRaisesRegex(ValueError, "Unexpected external reference"):
             check.check(self.dest)
 
