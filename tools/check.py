@@ -129,7 +129,7 @@ def check_starts(home, report):
         links = [a for a in chart if a["href"].endswith("#case-" + r["case"])]
         require(len(links) == 1, "Missing or duplicated start " + r["case"])
         info = links[0]["aria-label"]
-        require("reset " + r["case"][-2:] in info, "Wrong reset")
+        require("layout " + r["case"][-2:] + "." in info, "Wrong layout")
         for k, label in (("337", "3.3.7"), ("330", "3.3.0")):
             clock = int(r["controls_" + k]) / 20
             text = f"Placed at {clock:.2f} s" if r["placed_" + k] == "1" else "Timed out"

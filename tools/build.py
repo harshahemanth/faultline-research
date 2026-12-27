@@ -21,8 +21,9 @@ ROUTES = {
 }
 TITLES = {
     "home": (
-        "Robot policy evaluation",
-        "An open study of SmolVLA on 500 matched starts across two versions of MuJoCo.",
+        "Can a robot’s score hide new failures?",
+        "We tested the same robot AI on 500 grocery layouts in two versions of a physics simulator. "
+        "The success rates were nearly identical, yet 33 layouts had different outcomes.",
     ),
     "article": (
         "One placement apart, 33 different outcomes",
@@ -97,12 +98,12 @@ def home():
             reset = run["case"][-2:]
             url = ROUTES["report"] + "#case-" + run["case"]
             a, b = result(run, "337"), result(run, "330")
-            label = f"{name}, reset {reset}. 3.3.7 — {a}. 3.3.0 — {b}."
+            label = f"{name}, layout {reset}. 3.3.7 — {a}. 3.3.0 — {b}."
             group = left if run["placed_337"] == "1" else right
             group.append(f'<a href="{url}" aria-label="{label}" title="{label}"></a>')
             if run["target"] == "ketchup":
                 ketchup.append(
-                    f'<tr><th scope="row"><a href="{url}" aria-label="Inspect ketchup reset {reset}">'
+                    f'<tr><th scope="row"><a href="{url}" aria-label="Inspect ketchup layout {reset}">'
                     f'{reset} <span aria-hidden="true">↗</span></a></th>'
                     f"<td>{reading(a)}</td><td>{reading(b)}</td></tr>"
                 )
