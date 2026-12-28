@@ -8,6 +8,9 @@ Studies of robot policies in simulation, with the measurements and methods behin
 [Study data](https://harshahemanth.github.io/faultline-research/libero-object/data/) ·
 [Faultline on GitHub](https://github.com/harshahemanth/faultline-robotics)
 
+**arXiv** · Submitted, link pending<br>
+*Same Score, Different Failures: Simulator Version as a Hidden Variable in Robot Policy Evaluation*
+
 ## One placement apart, 33 different outcomes
 
 We ran SmolVLA from 500 starting states on two versions of MuJoCo.
